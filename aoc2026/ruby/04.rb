@@ -9,12 +9,19 @@ def match input, code
   }
 end
 
-colors = "roygbv".chars
+def solve code
+  colors = "roygbv".chars
 
-p input.sum { |code|
   1.step.find { |n|
     colors.repeated_permutation(n).any? { |perm|
       match perm, code
     }
   }
-}
+end
+
+
+print "PART 1: "
+p input.sum { solve it }
+
+print "PART 2: "
+p solve input.join.chars
