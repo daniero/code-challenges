@@ -2,15 +2,10 @@ input = File
   .readlines('../input-01.txt')
   .map(&:to_i)
 
-pp input
+by_tally = input
   .tally
-  .max_by(3) { it.last }
+  .sort_by { it.last }
   .map { it.first }
-  .reduce(:*)
 
-pp input
-  .tally
-  .min_by(3) { it.last }
-  .map { it.first }
-  .reduce(:*)
-
+p by_tally.last(3).reduce(:*)
+p by_tally.first(3).reduce(:*)
