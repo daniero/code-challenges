@@ -3,19 +3,15 @@ input = File
   .map(&:chomp)
   .map(&:chars)
 
-def match input, code
-  code.zip(input.cycle).all? { |b,a|
-    a == b || b == ??
-  }
-end
-
 def solve code
-  colors = "roygbv".chars
-
   1.step.find { |n|
-    colors.repeated_permutation(n).any? { |perm|
-      match perm, code
-    }
+    padding = [??] * (n - code.length % n)
+
+    (code + padding)
+      .each_slice(n)
+      .to_a
+      .transpose
+      .all? { (it - [??]).uniq.size <= 1 }
   }
 end
 
