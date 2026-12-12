@@ -8,3 +8,9 @@ pp input
   .map { it.first }
   .reduce(:*)
 
+pp input
+  .tally
+  .min_by(3) { it.last }
+  .map { it.first }
+  .reduce(:*)
+
