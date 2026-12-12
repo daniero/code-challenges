@@ -1,7 +1,3 @@
-buttons = File
-  .read('../input-05.txt')
-  .scan(/(?<=\[).*?(?=\])/)
-
 def press button, val
   case button
   when /^\d+$/
@@ -25,8 +21,34 @@ def press button, val
   end
 end
 
+
+print "Part 1 : "
+
+buttons = File
+  .read('../input-05.txt')
+  .scan(/(?<=\[).*?(?=\])/)
+
 p [*0..3].flat_map { |n|
   buttons.repeated_permutation(n).map { |perm|
     perm.reduce(0) { |val, button| press button, val }
   }
 }.uniq.sum
+
+
+
+print "Part 2 : "
+
+found = Set[]
+queue = [0]
+
+until queue.empty?
+  val = queue.pop
+  next unless found.add? val
+
+  buttons.each { |button|
+    new_val = press(button, val)
+    queue << new_val unless new_val > 9999
+  }
+end
+
+p found.sum
