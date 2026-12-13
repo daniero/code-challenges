@@ -1,5 +1,5 @@
 input = File
-  .readlines("../input-09.txt")
+  .readlines(ARGV[0] || "../input-09.txt")
   .map { it.chomp.chars }
 
 def get_connections(grid, y, x)
@@ -25,9 +25,39 @@ def get_connections(grid, y, x)
 end
 
 
+CLEAR = "\e[2J\e[H"
+GREEN = "\e[32m"
+BLACK = "\e[0;30m"
+RESET = "\e[0m"
+
+def print_grid(grid)
+  print CLEAR
+  puts grid.map { it.join.gsub '.', "#{BLACK}.#{RESET}" }
+  $stdout.flush
+end
+
+def move_cursor(y, x)
+  print "\e[#{y + 1};#{x + 1}H"
+end
+
+def update(grid, coords, previous_coords = [])
+  previous_coords.each do |y, x|
+    move_cursor(y, x)
+    print grid[y][x]
+  end
+
+  # Draw new highlighted cells
+  coords.each do |y, x|
+    move_cursor(y, x)
+    print "#{GREEN}#{grid[y][x]}#{RESET}"
+    #print "#{grid[y][x]}"
+  end
+end
+
+
+print_grid(input)
+
 loop do
-  puts
-  puts input.map(&:join)
   changes = false
 
   input.each_with_index do |line, y|
@@ -48,18 +78,27 @@ loop do
         else; next
         end
 
-      input[y][x] = new_tile
-      changes ||= change
-      break if changes
+
+      if change
+        changes = true
+        input[y][x] = new_tile
+        sleep 0.001
+        update(input, [[y,x]])
+      end
     end
   end
 
   break unless changes
 end
 
+move_cursor input.size, input.first.size
+puts
+
+exit
 
 
-
+puts
+puts
 puts
 puts
 pp input.each_with_index.sum { |line, y|
