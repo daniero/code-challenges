@@ -26,7 +26,7 @@ end
 
 
 CLEAR = "\e[2J\e[H"
-GREEN = "\e[32m"
+GREEN = "\e[31m"    # actually red, but i like that they all align
 BLACK = "\e[0;30m"
 RESET = "\e[0m"
 
@@ -34,28 +34,57 @@ def print_grid(grid)
   print CLEAR
   puts grid.map { it.join.gsub '.', "#{BLACK}.#{RESET}" }
   $stdout.flush
+  move_cursor grid.size, grid.first.size
+  print "\nPart 1:"
 end
 
 def move_cursor(y, x)
   print "\e[#{y + 1};#{x + 1}H"
 end
 
-def update(grid, coords, previous_coords = [])
+def update(grid, coords, part1, part2 = part1, previous_coords = [])
   previous_coords.each do |y, x|
     move_cursor(y, x)
     print grid[y][x]
   end
 
-  # Draw new highlighted cells
   coords.each do |y, x|
     move_cursor(y, x)
     print "#{GREEN}#{grid[y][x]}#{RESET}"
-    #print "#{grid[y][x]}"
   end
+
+  move_cursor grid.size+1, 0
+  print "Part 1: #{part1}\nPart 2: #{part2}"
 end
+
+def cost(char, y, x)
+  base =
+    case char
+    when '|'; 2
+    when '-'; 3
+    when 'F'; 5
+    when '7'; 7
+    when 'L'; 11
+    when 'J'; 13
+    else; 0
+    end
+
+  base * ( (1+y) + x*1000 )
+end
+
+def sum(input) = input.each_with_index.sum { |line, y|
+  line.each_with_index.sum { |char, x|
+    cost(char,y,x)
+  }
+}
+
 
 
 print_grid(input)
+tail = []
+
+part1 = sum input
+part2 = part1
 
 loop do
   changes = false
@@ -82,8 +111,13 @@ loop do
       if change
         changes = true
         input[y][x] = new_tile
+        part1 += cost(new_tile, y, x)
+        part2 = part1
+
         sleep 0.001
-        update(input, [[y,x]])
+        tail << [y,x]
+        reset = tail.shift(tail.length > 250 ? 1 : 0)
+        update(input, [[y,x]], part1, part2, reset)
       end
     end
   end
@@ -91,28 +125,5 @@ loop do
   break unless changes
 end
 
-move_cursor input.size, input.first.size
-puts
+move_cursor input.size+3, 0
 
-exit
-
-
-puts
-puts
-puts
-puts
-pp input.each_with_index.sum { |line, y|
-  line.each_with_index.sum { |char, x|
-    base =
-      case char
-      when '|'; 2
-      when '-'; 3
-      when 'F'; 5
-      when '7'; 7
-      when 'L'; 11
-      when 'J'; 13
-      else; 0
-      end
-    base * ( (1+y) + x*1000 )
-  }
-}
